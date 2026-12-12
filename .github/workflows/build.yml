@@ -109,6 +109,7 @@ jobs:
         run: |
           if (!(Test-Path dist/windows/CoverPrint.exe)) { throw "CoverPrint.exe missing" }
           Remove-Item dist/windows/*.pdb -ErrorAction SilentlyContinue
+          Get-ChildItem dist/windows -Filter *.pri | ForEach-Object { Write-Output "::notice::PRI file: $($_.Name)" }
           "{0:N1} MB" -f ((Get-ChildItem dist/windows -Recurse | Measure-Object Length -Sum).Sum / 1MB)
       - name: Smoke test
         shell: pwsh
