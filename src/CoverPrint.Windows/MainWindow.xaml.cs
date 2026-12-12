@@ -118,7 +118,7 @@ public sealed partial class MainWindow : Window
             presenter.PreferredMinimumWidth = (int)(780 * scale);
             presenter.PreferredMinimumHeight = (int)(540 * scale);
         }
-        var size = new SizeInt32((int)(1040 * scale), (int)(680 * scale));
+        var size = new SizeInt32((int)(1060 * scale), (int)(720 * scale));
         RectInt32 work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
         size.Width = Math.Min(size.Width, work.Width);
         size.Height = Math.Min(size.Height, work.Height);

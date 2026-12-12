@@ -110,10 +110,10 @@
         </Grid>
 
         <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-          <StackPanel Margin="24,4,24,12" Spacing="20">
+          <StackPanel Margin="24,0,24,8" Spacing="14">
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="16">
+                    BorderThickness="1" CornerRadius="8" Padding="14">
               <StackPanel Spacing="10">
                 <Button x:Name="OpenButton" HorizontalAlignment="Stretch" Click="OnOpenClick">
                   <StackPanel Orientation="Horizontal" Spacing="8">
@@ -136,7 +136,7 @@
           </StackPanel>
         </ScrollViewer>
 
-        <StackPanel Grid.Row="2" Margin="24,8,24,24" Spacing="12">
+        <StackPanel Grid.Row="2" Margin="24,4,24,20" Spacing="10">
           <InfoBar x:Name="Status" IsClosable="True" IsOpen="False" />
           <ProgressBar x:Name="ExportProgress" IsIndeterminate="True" Visibility="Collapsed" />
           <Button x:Name="ExportButton" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch"
