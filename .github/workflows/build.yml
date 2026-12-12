@@ -121,7 +121,13 @@ jobs:
             $details = if (Test-Path $log) { Get-Content $log -Raw } else { 'no crash.log' }
             $events = Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-2)} -ErrorAction SilentlyContinue |
               Where-Object { $_.LevelDisplayName -eq 'Error' } | Select-Object -First 3 | ForEach-Object { $_.Message }
-            $text = "Exit code $code`n$details`n$($events -join "`n---`n")"
+            $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
+            $trace = ''
+            if (Test-Path $cdb) {
+              $trace = ('q' | & $cdb -g -G (Resolve-Path dist/windows/CoverPrint.exe) 2>&1 | Out-String)
+              $trace = ($trace -split "`n" | Where-Object { $_ -match 'WinUI|Xaml|XAML|Line|Error|error|0x8' } | Select-Object -First 40) -join "`n"
+            } else { $trace = 'cdb not found' }
+            $text = "Exit code $code`n$trace`n$details"
             Write-Output ("::error title=CoverPrint start-up failed::" + ($text -replace '%','%25' -replace "`r",'' -replace "`n",'%0A'))
             exit 1
           }
