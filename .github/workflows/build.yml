@@ -133,6 +133,44 @@ jobs:
             exit 1
           }
           Stop-Process -Id $p.Id -Force
+      - name: Screenshot (temporary)
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $img = New-Object System.Drawing.Bitmap 1200, 800
+          $g = [System.Drawing.Graphics]::FromImage($img)
+          $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Point 0,0), (New-Object System.Drawing.Point 0,800), [System.Drawing.Color]::DarkOrange, [System.Drawing.Color]::MidnightBlue)
+          $g.FillRectangle($brush, 0, 0, 1200, 800)
+          $g.DrawString("SAMPLE COVER", (New-Object System.Drawing.Font "Segoe UI", 72), [System.Drawing.Brushes]::White, 250, 330)
+          $img.Save("$env:RUNNER_TEMP\sample.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
+          foreach ($theme in @('light','dark')) {
+            New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\CoverPrint" | Out-Null
+            Set-Content "$env:LOCALAPPDATA\CoverPrint\settings.json" "{`"case-format`":`"dvd-standard`",`"image-fitting`":`"exact`",`"crop-marks`":true,`"theme`":`"$theme`"}"
+            $p = Start-Process -FilePath (Resolve-Path dist/windows/CoverPrint.exe) -ArgumentList "$env:RUNNER_TEMP\sample.jpg" -PassThru
+            Start-Sleep -Seconds 7
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            Add-Type -AssemblyName System.Windows.Forms
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $shot = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $sg = [System.Drawing.Graphics]::FromImage($shot)
+            $sg.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $small = New-Object System.Drawing.Bitmap $shot, ([int]($b.Width * 0.75)), ([int]($b.Height * 0.75))
+            $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
+            $params = New-Object System.Drawing.Imaging.EncoderParameters 1
+            $params.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 55L
+            $ms = New-Object System.IO.MemoryStream
+            $small.Save($ms, $codec, $params)
+            $b64 = [Convert]::ToBase64String($ms.ToArray())
+            Write-Output "::notice title=shot-$theme-len::$($b64.Length) $($b.Width)x$($b.Height)"
+            $chunks = [Math]::Ceiling($b64.Length / 30000)
+            for ($i = 0; $i -lt $chunks; $i++) {
+              $len = [Math]::Min(30000, $b64.Length - $i * 30000)
+              Write-Output "::warning title=shot-$theme-$i::$($b64.Substring($i * 30000, $len))"
+            }
+            Stop-Process -Id $p.Id -Force
+            Start-Sleep -Seconds 1
+          }
+          Remove-Item "$env:LOCALAPPDATA\CoverPrint" -Recurse -Force
       - name: Package portable ZIP
         shell: pwsh
         run: |
