@@ -1,0 +1,92 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:CoverPrint.Linux"
+        x:Class="CoverPrint.Linux.MainWindow"
+        Title="CoverPrint"
+        Icon="avares://coverprint/Assets/coverprint.png"
+        Width="1000" Height="640" MinWidth="760" MinHeight="520"
+        WindowStartupLocation="CenterScreen">
+  <Grid ColumnDefinitions="*,360">
+
+    <!-- Print preview -->
+    <Panel Grid.Column="0" Background="{DynamicResource StageBrush}">
+      <local:PagePreview x:Name="Preview" />
+      <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Spacing="12" MaxWidth="320">
+        <TextBlock x:Name="EmptyHint" TextWrapping="Wrap" TextAlignment="Center"
+                   Foreground="{DynamicResource SecondaryTextBrush}" />
+        <Button x:Name="EmptyOpenButton" HorizontalAlignment="Center" Click="OnOpenClick" />
+      </StackPanel>
+      <ProgressBar x:Name="LoadingBar" IsIndeterminate="True" IsVisible="False"
+                   VerticalAlignment="Bottom" Margin="0" />
+    </Panel>
+
+    <!-- Options -->
+    <DockPanel Grid.Column="1" Background="{DynamicResource PanelBrush}">
+      <Border DockPanel.Dock="Left" Width="1" Background="{DynamicResource CardStrokeBrush}" />
+
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="24,20,16,8">
+        <Image Source="avares://coverprint/Assets/coverprint.png" Width="36" Height="36" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+          <TextBlock Text="CoverPrint" FontSize="20" FontWeight="SemiBold" />
+          <TextBlock x:Name="Subtitle" Classes="caption" TextWrapping="Wrap" />
+        </StackPanel>
+        <Button x:Name="MenuButton" Grid.Column="2" VerticalAlignment="Top" Padding="10,6"
+                Background="Transparent" BorderThickness="0">
+          <PathIcon Width="16" Height="16"
+                    Data="M4 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm8 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm8 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" />
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuItem x:Name="AppearanceMenu">
+                <MenuItem x:Name="ThemeSystemItem" ToggleType="Radio" GroupName="theme" Click="OnThemeClick" />
+                <MenuItem x:Name="ThemeLightItem" ToggleType="Radio" GroupName="theme" Click="OnThemeClick" />
+                <MenuItem x:Name="ThemeDarkItem" ToggleType="Radio" GroupName="theme" Click="OnThemeClick" />
+              </MenuItem>
+              <Separator />
+              <MenuItem x:Name="AboutItem" Click="OnAboutClick" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </Grid>
+
+      <StackPanel DockPanel.Dock="Bottom" Margin="24,8,24,24" Spacing="12">
+        <Border x:Name="StatusCard" Classes="card" Padding="12,10" IsVisible="False">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border x:Name="StatusAccent" Width="3" CornerRadius="2" Margin="0,0,10,0" />
+            <TextBlock x:Name="StatusText" Grid.Column="1" TextWrapping="Wrap" />
+          </Grid>
+        </Border>
+        <ProgressBar x:Name="ExportProgress" IsIndeterminate="True" IsVisible="False" />
+        <Button x:Name="ExportButton" Classes="accent" HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center" Padding="12,9" Click="OnExportClick" />
+      </StackPanel>
+
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,8,24,8" Spacing="18">
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <Button x:Name="OpenButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Padding="12,8" Click="OnOpenClick" />
+              <TextBlock x:Name="FileName" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+              <TextBlock x:Name="FileDetails" Classes="caption" TextWrapping="Wrap" IsVisible="False" />
+            </StackPanel>
+          </Border>
+
+          <StackPanel>
+            <TextBlock x:Name="CaseLabel" Classes="label" />
+            <ComboBox x:Name="CaseCombo" HorizontalAlignment="Stretch" SelectionChanged="OnOptionChanged" />
+          </StackPanel>
+
+          <StackPanel>
+            <TextBlock x:Name="FitLabel" Classes="label" />
+            <ComboBox x:Name="FitCombo" HorizontalAlignment="Stretch" SelectionChanged="OnOptionChanged" />
+          </StackPanel>
+
+          <ToggleSwitch x:Name="MarksToggle" OnContent="" OffContent="" IsCheckedChanged="OnOptionChanged" />
+
+          <TextBlock x:Name="PageInfo" Classes="caption" TextWrapping="Wrap" />
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </Grid>
+</Window>

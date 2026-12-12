@@ -1,0 +1,44 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CoverPrint.Linux.App"
+             Name="CoverPrint"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="CardBrush" Color="#FFFFFFFF" />
+          <SolidColorBrush x:Key="CardStrokeBrush" Color="#0F000000" />
+          <SolidColorBrush x:Key="SecondaryTextBrush" Color="#9E000000" />
+          <SolidColorBrush x:Key="StageBrush" Color="#FFF3F3F3" />
+          <SolidColorBrush x:Key="PanelBrush" Color="#FFF9F9F9" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="CardBrush" Color="#FF2B2B2B" />
+          <SolidColorBrush x:Key="CardStrokeBrush" Color="#19000000" />
+          <SolidColorBrush x:Key="SecondaryTextBrush" Color="#C5FFFFFF" />
+          <SolidColorBrush x:Key="StageBrush" Color="#FF1C1C1C" />
+          <SolidColorBrush x:Key="PanelBrush" Color="#FF202020" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="16" />
+    </Style>
+  </Application.Styles>
+</Application>
