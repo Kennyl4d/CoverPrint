@@ -4,10 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="CoverPrint">
 
-  <Window.SystemBackdrop>
-    <MicaBackdrop />
-  </Window.SystemBackdrop>
-
   <Grid x:Name="Root">
     <Grid.RowDefinitions>
       <RowDefinition Height="48" />

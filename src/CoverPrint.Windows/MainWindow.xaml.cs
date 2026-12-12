@@ -64,6 +64,24 @@ public sealed partial class MainWindow : Window
 
     private void SetupWindow()
     {
+        // Mica where the system supports it (Windows 11); a solid Fluent background elsewhere.
+        bool mica = false;
+        try
+        {
+            if (Microsoft.UI.Composition.SystemBackdrops.MicaController.IsSupported())
+            {
+                SystemBackdrop = new MicaBackdrop();
+                mica = true;
+            }
+        }
+        catch (COMException)
+        {
+        }
+        if (!mica)
+        {
+            Root.Background = (Brush)Application.Current.Resources["SolidBackgroundFillColorBaseBrush"];
+        }
+
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;

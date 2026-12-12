@@ -25,8 +25,8 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
       - name: Read version
@@ -55,12 +55,12 @@ jobs:
         run: |
           mkdir -p release
           tar -C dist -czf "release/CoverPrint-${{ steps.version.outputs.version }}-Linux-x64.tar.gz" --transform 's|^linux|CoverPrint|' linux
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: linux-build
           path: dist/linux
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: package-linux-archive
           path: release/*.tar.gz
@@ -73,8 +73,8 @@ jobs:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       options: --privileged
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
         with:
           name: linux-build
           path: dist/linux
@@ -84,7 +84,7 @@ jobs:
           manifest-path: packaging/linux/io.github.kennyl4d.CoverPrint.yml
           cache-key: flatpak-builder-${{ github.sha }}
           upload-artifact: false
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: package-flatpak
           path: CoverPrint.flatpak
@@ -96,8 +96,8 @@ jobs:
     env:
       VERSION: ${{ needs.linux.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
       - name: Test
@@ -125,7 +125,7 @@ jobs:
             $trace = ''
             if (Test-Path $cdb) {
               $trace = ('q' | & $cdb -g -G (Resolve-Path dist/windows/CoverPrint.exe) 2>&1 | Out-String)
-              $trace = ($trace -split "`n" | Where-Object { $_ -match 'WinUI|Xaml|XAML|Line|Error|error|0x8' } | Select-Object -First 40) -join "`n"
+              $trace = ($trace -split "`n" | Where-Object { $_ -notmatch '^ModLoad' -and $_.Trim() } | Select-Object -First 80) -join "`n"
             } else { $trace = 'cdb not found' }
             $text = "Exit code $code`n$trace`n$details"
             Write-Output ("::error title=CoverPrint start-up failed::" + ($text -replace '%','%25' -replace "`r",'' -replace "`n",'%0A'))
@@ -144,7 +144,7 @@ jobs:
           choco install innosetup --yes --no-progress | Out-Null
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" packaging/windows/installer.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: package-windows
           path: |
