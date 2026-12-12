@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CoverPrint.Linux.AboutWindow"
+        Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Icon="avares://coverprint/Assets/coverprint.png">
+  <StackPanel Margin="28" Spacing="14">
+    <StackPanel Orientation="Horizontal" Spacing="14">
+      <Image Source="avares://coverprint/Assets/coverprint.png" Width="56" Height="56" />
+      <StackPanel VerticalAlignment="Center" Spacing="2">
+        <TextBlock Text="CoverPrint" FontSize="22" FontWeight="SemiBold" />
+        <TextBlock x:Name="VersionText" Classes="caption" />
+        <TextBlock x:Name="DeveloperText" Classes="caption" />
+      </StackPanel>
+    </StackPanel>
+    <TextBlock x:Name="DescriptionText" TextWrapping="Wrap" />
+    <TextBlock x:Name="LicenseText" Classes="caption" TextWrapping="Wrap" />
+    <HyperlinkButton x:Name="WebsiteLink" Padding="0" Click="OnWebsiteClick" />
+    <Button x:Name="CloseButton" Classes="accent" HorizontalAlignment="Right" MinWidth="96"
+            HorizontalContentAlignment="Center" Click="OnCloseClick" IsDefault="True" IsCancel="True" />
+  </StackPanel>
+</Window>

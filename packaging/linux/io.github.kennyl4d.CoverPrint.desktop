@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=CoverPrint
+GenericName=Cover Printing
+GenericName[it]=Stampa copertine
+Comment=Print DVD and Blu-ray covers at accurate physical dimensions
+Comment[it]=Stampa copertine DVD e Blu-ray nelle dimensioni fisiche esatte
+Exec=coverprint %f
+Icon=io.github.kennyl4d.CoverPrint
+Terminal=false
+Categories=Graphics;Publishing;
+Keywords=DVD;Blu-ray;cover;print;PDF;disc;case;
+MimeType=image/png;image/jpeg;
+StartupNotify=true
+StartupWMClass=io.github.kennyl4d.CoverPrint

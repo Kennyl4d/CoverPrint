@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.kennyl4d.CoverPrint</id>
+  <name>CoverPrint</name>
+  <summary>Print DVD and Blu-ray covers at accurate physical dimensions</summary>
+  <summary xml:lang="it">Stampa copertine DVD e Blu-ray nelle dimensioni fisiche esatte</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <developer id="io.github.kennyl4d">
+    <name>Kennyl4d</name>
+  </developer>
+  <url type="homepage">https://github.com/Kennyl4d/CoverPrint</url>
+  <url type="bugtracker">https://github.com/Kennyl4d/CoverPrint/issues</url>
+  <url type="vcs-browser">https://github.com/Kennyl4d/CoverPrint</url>
+  <description>
+    <p>CoverPrint turns existing DVD and Blu-ray cover artwork into print-ready A4 PDFs at precise physical dimensions.</p>
+    <p>Open a PNG or JPEG image, choose the case size and how the artwork fits, check the live print preview and export.</p>
+    <ul>
+      <li>DVD standard, DVD slim and Blu-ray 12, 14 and 5 mm presets</li>
+      <li>Exact fit, aspect-ratio fit and fill-and-crop modes</li>
+      <li>Optional crop marks on an A4 landscape page at actual size</li>
+      <li>Lossless output: JPEG artwork is embedded without re-compression</li>
+      <li>Light, dark and system appearance in 14 languages</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.kennyl4d.CoverPrint.desktop</launchable>
+  <provides>
+    <binary>coverprint</binary>
+  </provides>
+  <categories>
+    <category>Graphics</category>
+    <category>Publishing</category>
+  </categories>
+  <keywords>
+    <keyword>DVD</keyword>
+    <keyword>Blu-ray</keyword>
+    <keyword>cover</keyword>
+    <keyword>print</keyword>
+    <keyword>PDF</keyword>
+  </keywords>
+  <content_rating type="oars-1.1" />
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <releases>
+    <release version="2.0.0" date="2026-12-12">
+      <description>
+        <p>Complete rewrite with a new Fluent interface, live print preview, native performance, built-in update checks and a new icon.</p>
+      </description>
+    </release>
+    <release version="1.2.0" date="2026-11-10">
+      <description>
+        <p>Localized About dialogs, remembered print options, responsive PDF export and lossless export optimizations.</p>
+      </description>
+    </release>
+    <release version="1.1.0" date="2026-10-25">
+      <description>
+        <p>Updated to GNOME 51 and improved app-store metadata.</p>
+      </description>
+    </release>
+    <release version="1.0.1" date="2026-10-25">
+      <description>
+        <p>Clarified GPL-3.0-only legal notice in About dialog.</p>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-10-25">
+      <description>
+        <p>Initial release.</p>
+      </description>
+    </release>
+  </releases>
+</component>
