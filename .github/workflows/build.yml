@@ -148,7 +148,6 @@ jobs:
             Set-Content "$env:LOCALAPPDATA\CoverPrint\settings.json" "{`"case-format`":`"dvd-standard`",`"image-fitting`":`"exact`",`"crop-marks`":true,`"theme`":`"$theme`"}"
             $p = Start-Process -FilePath (Resolve-Path dist/windows/CoverPrint.exe) -ArgumentList "$env:RUNNER_TEMP\sample.jpg" -PassThru
             Start-Sleep -Seconds 7
-            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
             Add-Type -AssemblyName System.Windows.Forms
             $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
             $shot = New-Object System.Drawing.Bitmap $b.Width, $b.Height
