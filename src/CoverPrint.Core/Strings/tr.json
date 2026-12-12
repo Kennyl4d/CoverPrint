@@ -41,5 +41,19 @@
   "PresetDvdSlim": "DVD ince",
   "PresetBluray12": "Blu-ray 12 mm",
   "PresetBluray14": "Blu-ray 14 mm",
-  "PresetBluray5": "Blu-ray 5 mm"
+  "PresetBluray5": "Blu-ray 5 mm",
+  "UpdCheck": "Güncellemeleri denetle",
+  "UpdChecking": "Güncellemeler denetleniyor…",
+  "UpdUpToDate": "CoverPrint güncel.",
+  "UpdAvailable": "{0} sürümü kullanılabilir.",
+  "UpdInstall": "Şimdi güncelle",
+  "UpdDownload": "İndir",
+  "UpdDownloading": "Güncelleme indiriliyor… %{0}",
+  "UpdInstalling": "Güncelleme yükleniyor. CoverPrint otomatik olarak yeniden başlatılacak.",
+  "UpdError": "Güncellemeler denetlenemiyor. İnternet bağlantınızı kontrol edip yeniden deneyin.",
+  "UpdFailed": "Güncelleme yüklenemedi.",
+  "UpdAutoCheck": "Güncellemeleri otomatik denetle",
+  "UpdAutoInstall": "Güncellemeleri otomatik yükle",
+  "UpdOnClose": "{0} sürümü CoverPrint kapatıldığında yüklenecek.",
+  "Updates": "Güncellemeler"
 }

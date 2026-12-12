@@ -1,4 +1,7 @@
+using System.Diagnostics;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -14,6 +17,8 @@ public sealed partial class MainWindow : Window
 
     private readonly AppSettings _settings;
     private readonly bool _ready;
+    private readonly UpdateController _updates;
+    private UpdateAction _statusAction;
     private string? _imagePath;
     private int _imageWidth;
     private int _imageHeight;
@@ -47,6 +52,10 @@ public sealed partial class MainWindow : Window
         ThemeLightItem.Header = Loc.Get("ThemeLight");
         ThemeDarkItem.Header = Loc.Get("ThemeDark");
         AboutItem.Header = Loc.Get("About");
+        UpdatesMenu.Header = Loc.Get("Updates");
+        CheckUpdatesItem.Header = Loc.Get("UpdCheck");
+        AutoCheckItem.Header = Loc.Get("UpdAutoCheck");
+        AutoInstallItem.Header = Loc.Get("UpdAutoInstall");
 
         CaseCombo.ItemsSource = CasePreset.All.Select(p => p.DisplayName).ToArray();
         FitCombo.ItemsSource = FitModes.All.Select(m => m.DisplayName()).ToArray();
@@ -56,7 +65,18 @@ public sealed partial class MainWindow : Window
         UpdateThemeChecks();
 
         // Keep the window open until an export finishes writing the file.
-        Closing += (_, e) => e.Cancel = ExportProgress.IsVisible;
+        _updates = new UpdateController(_settings, ApplyUpdate, ExitApplication, () => _imagePath is null && !_busy);
+        Closing += (_, e) =>
+        {
+            e.Cancel = ExportProgress.IsVisible;
+            if (!e.Cancel)
+            {
+                _updates.InstallPendingOnExit();
+            }
+        };
+        _updates.StatusChanged += ShowUpdateStatus;
+        UpdateUpdateChecks();
+        Opened += async (_, _) => await _updates.CheckIfDueAsync();
         _ready = true;
         UpdatePreview();
     }
@@ -237,9 +257,13 @@ public sealed partial class MainWindow : Window
 
     private enum StatusKind { Info, Success, Error }
 
-    private void ShowStatus(string text, StatusKind kind)
+    private void ShowStatus(string text, StatusKind kind, bool busy = false, UpdateAction action = UpdateAction.None)
     {
         StatusText.Text = text;
+        StatusProgress.IsVisible = busy;
+        _statusAction = action;
+        StatusAction.IsVisible = action != UpdateAction.None;
+        StatusAction.Content = action == UpdateAction.OpenPage ? Loc.Get("UpdDownload") : Loc.Get("UpdInstall");
         StatusAccent.Background = new SolidColorBrush(kind switch
         {
             StatusKind.Success => Color.FromRgb(0x0F, 0x7B, 0x0F),
@@ -266,6 +290,68 @@ public sealed partial class MainWindow : Window
         _settings.Save();
         App.ApplyTheme(_settings.AppTheme);
         Dispatcher.UIThread.Post(UpdateThemeChecks);
+    }
+
+    private void ShowUpdateStatus(UpdateStatus status) => ShowStatus(status.Message, status.Severity switch
+    {
+        UpdateSeverity.Success => StatusKind.Success,
+        UpdateSeverity.Error => StatusKind.Error,
+        _ => StatusKind.Info,
+    }, status.Busy, status.Action);
+
+    private async void OnCheckUpdatesClick(object? sender, RoutedEventArgs e) => await _updates.CheckAsync(manual: true);
+
+    private async void OnStatusActionClick(object? sender, RoutedEventArgs e)
+    {
+        if (_statusAction == UpdateAction.Install)
+        {
+            await _updates.InstallAsync();
+        }
+        else if (_statusAction == UpdateAction.OpenPage)
+        {
+            await Launcher.LaunchUriAsync(new Uri(_updates.Available?.PageUrl ?? Updater.ReleasesPage));
+        }
+    }
+
+    private void OnUpdatePreferenceClick(object? sender, RoutedEventArgs e)
+    {
+        // Toggle from the stored value so the result does not depend on when the menu flips IsChecked.
+        if (ReferenceEquals(sender, AutoCheckItem))
+        {
+            _settings.CheckUpdates = !_settings.CheckUpdates;
+        }
+        else
+        {
+            _settings.AutoInstallUpdates = !_settings.AutoInstallUpdates;
+        }
+        _settings.Save();
+        Dispatcher.UIThread.Post(UpdateUpdateChecks);
+    }
+
+    private void UpdateUpdateChecks()
+    {
+        AutoCheckItem.IsChecked = _settings.CheckUpdates;
+        AutoInstallItem.IsChecked = _settings.AutoInstallUpdates;
+        AutoInstallItem.IsEnabled = _settings.CheckUpdates && Updater.Channel != UpdateChannel.Manual;
+    }
+
+    /// <summary>Replaces the program files with the verified release archive, then optionally starts the new version.</summary>
+    private static void ApplyUpdate(string package, bool relaunch)
+    {
+        string directory = AppContext.BaseDirectory;
+        Updater.ApplyLinuxArchive(package, directory);
+        if (relaunch)
+        {
+            Process.Start(new ProcessStartInfo(Path.Combine(directory, "coverprint")) { UseShellExecute = false })?.Dispose();
+        }
+    }
+
+    private static void ExitApplication()
+    {
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.Shutdown();
+        }
     }
 
     private async void OnAboutClick(object? sender, RoutedEventArgs e) => await new AboutWindow().ShowDialog(this);

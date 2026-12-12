@@ -36,10 +36,11 @@ Without Flatpak, extract `CoverPrint-<version>-Linux-x64.tar.gz` and run `./inst
 - Lossless output: compatible JPEG artwork is embedded unchanged; PNG artwork is stored losslessly.
 - EXIF orientation support; transparent areas are printed as white.
 - Remembered case format, image fitting, crop marks and appearance between launches.
+- Built-in updates: CoverPrint checks GitHub for new versions once a day and can install them by itself (Windows installer and Linux archive; the portable ZIP and Flatpak link to the download).
 - Light, dark and system appearance.
 - Automatic language detection in 14 languages, with English fallback.
 - Native WinUI 3 interface on Windows; Avalonia Fluent interface on Linux.
-- Fully offline.
+- Image processing is fully offline; the network is only used to check for updates, which can be turned off.
 
 ## Supported case sizes
 

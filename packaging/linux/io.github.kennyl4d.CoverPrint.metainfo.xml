@@ -46,7 +46,7 @@
   <releases>
     <release version="2.0.0" date="2026-12-12">
       <description>
-        <p>Complete rewrite with a new Fluent interface, live print preview, native performance and a new icon.</p>
+        <p>Complete rewrite with a new Fluent interface, live print preview, native performance, built-in update checks and a new icon.</p>
       </description>
     </release>
     <release version="1.2.0" date="2026-11-10">

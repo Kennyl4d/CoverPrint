@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using CoverPrint.Core;
 using Microsoft.UI;
@@ -21,6 +22,10 @@ public sealed partial class MainWindow : Window
     private readonly AppSettings _settings = AppSettings.Load();
     private readonly nint _hwnd;
     private readonly bool _ready;
+    private readonly UpdateController _updates;
+    private readonly Button _statusAction = new();
+    private readonly ProgressBar _statusProgress = new() { IsIndeterminate = true, Margin = new Thickness(0, 0, 0, 12) };
+    private UpdateAction _statusActionKind;
     private string? _imagePath;
     private int _imageWidth;
     private int _imageHeight;
@@ -44,6 +49,18 @@ public sealed partial class MainWindow : Window
         CaseCombo.SelectedIndex = IndexOf(CasePreset.All, _settings.Preset);
         FitCombo.SelectedIndex = IndexOf(FitModes.All, _settings.Fit);
         MarksToggle.IsOn = _settings.CropMarks;
+
+        _updates = new UpdateController(_settings, ApplyUpdate, () => Application.Current.Exit(),
+            () => _imagePath is null && !_busy);
+        _updates.StatusChanged += ShowUpdateStatus;
+        _statusAction.Click += OnStatusActionClick;
+        UpdateUpdateChecks();
+        Activated += CheckUpdatesOnFirstActivation;
+        async void CheckUpdatesOnFirstActivation(object sender, WindowActivatedEventArgs e)
+        {
+            Activated -= CheckUpdatesOnFirstActivation;
+            await _updates.CheckIfDueAsync();
+        }
 
         _ready = true;
         UpdatePreview();
@@ -109,7 +126,14 @@ public sealed partial class MainWindow : Window
             work.X + (work.Width - size.Width) / 2, work.Y + (work.Height - size.Height) / 2, size.Width, size.Height));
 
         // Keep the window open until an export has finished writing the file.
-        AppWindow.Closing += (_, e) => e.Cancel = _exporting;
+        AppWindow.Closing += (_, e) =>
+        {
+            e.Cancel = _exporting;
+            if (!e.Cancel)
+            {
+                _updates.InstallPendingOnExit();
+            }
+        };
         Root.ActualThemeChanged += (_, _) => UpdateCaptionButtons();
     }
 
@@ -131,6 +155,10 @@ public sealed partial class MainWindow : Window
         ThemeLightItem.Text = Loc.Get("ThemeLight");
         ThemeDarkItem.Text = Loc.Get("ThemeDark");
         AboutItem.Text = Loc.Get("About");
+        UpdatesMenu.Text = Loc.Get("Updates");
+        CheckUpdatesItem.Text = Loc.Get("UpdCheck");
+        AutoCheckItem.Text = Loc.Get("UpdAutoCheck");
+        AutoInstallItem.Text = Loc.Get("UpdAutoInstall");
     }
 
     private static int IndexOf<T>(IReadOnlyList<T> list, T item)
@@ -335,8 +363,65 @@ public sealed partial class MainWindow : Window
         ExportButton.IsEnabled = !busy;
     }
 
+    private void ShowUpdateStatus(UpdateStatus status)
+    {
+        ShowStatus(status.Message, status.Severity switch
+        {
+            UpdateSeverity.Success => InfoBarSeverity.Success,
+            UpdateSeverity.Error => InfoBarSeverity.Error,
+            _ => InfoBarSeverity.Informational,
+        });
+        _statusActionKind = status.Action;
+        if (status.ActionLabel is { } label)
+        {
+            _statusAction.Content = label;
+            Status.ActionButton = _statusAction;
+        }
+        Status.IsClosable = !status.Busy;
+        Status.Content = status.Busy ? _statusProgress : null;
+    }
+
+    private async void OnCheckUpdatesClick(object sender, RoutedEventArgs e) => await _updates.CheckAsync(manual: true);
+
+    private async void OnStatusActionClick(object sender, RoutedEventArgs e)
+    {
+        if (_statusActionKind == UpdateAction.Install)
+        {
+            await _updates.InstallAsync();
+        }
+        else if (_statusActionKind == UpdateAction.OpenPage)
+        {
+            await Windows.System.Launcher.LaunchUriAsync(new Uri(_updates.Available?.PageUrl ?? Updater.ReleasesPage));
+        }
+    }
+
+    private void OnUpdatePreferenceClick(object sender, RoutedEventArgs e)
+    {
+        _settings.CheckUpdates = AutoCheckItem.IsChecked;
+        _settings.AutoInstallUpdates = AutoInstallItem.IsChecked;
+        _settings.Save();
+        UpdateUpdateChecks();
+    }
+
+    private void UpdateUpdateChecks()
+    {
+        AutoCheckItem.IsChecked = _settings.CheckUpdates;
+        AutoInstallItem.IsChecked = _settings.AutoInstallUpdates;
+        AutoInstallItem.IsEnabled = _settings.CheckUpdates && Updater.Channel != UpdateChannel.Manual;
+    }
+
+    /// <summary>Runs the verified installer silently; it replaces the files and, if asked, starts CoverPrint again.</summary>
+    private static void ApplyUpdate(string setup, bool relaunch)
+    {
+        string arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-" + (relaunch ? "" : " /NOLAUNCH");
+        Process.Start(new ProcessStartInfo(setup, arguments) { UseShellExecute = true })?.Dispose();
+    }
+
     private void ShowStatus(string message, InfoBarSeverity severity)
     {
+        Status.ActionButton = null;
+        Status.Content = null;
+        Status.IsClosable = true;
         Status.Message = message;
         Status.Severity = severity;
         Status.IsOpen = true;

@@ -41,5 +41,19 @@
   "PresetDvdSlim": "DVD Slim",
   "PresetBluray12": "Blu-ray 12 mm",
   "PresetBluray14": "Blu-ray 14 mm",
-  "PresetBluray5": "Blu-ray 5 mm"
+  "PresetBluray5": "Blu-ray 5 mm",
+  "UpdCheck": "Nach Updates suchen",
+  "UpdChecking": "Suche nach Updates…",
+  "UpdUpToDate": "CoverPrint ist auf dem neuesten Stand.",
+  "UpdAvailable": "Version {0} ist verfügbar.",
+  "UpdInstall": "Jetzt aktualisieren",
+  "UpdDownload": "Herunterladen",
+  "UpdDownloading": "Update wird heruntergeladen… {0} %",
+  "UpdInstalling": "Update wird installiert. CoverPrint startet automatisch neu.",
+  "UpdError": "Updates konnten nicht gesucht werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+  "UpdFailed": "Das Update konnte nicht installiert werden.",
+  "UpdAutoCheck": "Automatisch nach Updates suchen",
+  "UpdAutoInstall": "Updates automatisch installieren",
+  "UpdOnClose": "Version {0} wird beim Schließen von CoverPrint installiert.",
+  "Updates": "Updates"
 }

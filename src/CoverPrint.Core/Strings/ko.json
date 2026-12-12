@@ -41,5 +41,19 @@
   "PresetDvdSlim": "DVD 슬림",
   "PresetBluray12": "Blu-ray 12 mm",
   "PresetBluray14": "Blu-ray 14 mm",
-  "PresetBluray5": "Blu-ray 5 mm"
+  "PresetBluray5": "Blu-ray 5 mm",
+  "UpdCheck": "업데이트 확인",
+  "UpdChecking": "업데이트 확인 중…",
+  "UpdUpToDate": "CoverPrint가 최신 상태입니다.",
+  "UpdAvailable": "버전 {0}을(를) 사용할 수 있습니다.",
+  "UpdInstall": "지금 업데이트",
+  "UpdDownload": "다운로드",
+  "UpdDownloading": "업데이트 다운로드 중… {0}%",
+  "UpdInstalling": "업데이트를 설치하는 중입니다. CoverPrint가 자동으로 다시 시작됩니다.",
+  "UpdError": "업데이트를 확인할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
+  "UpdFailed": "업데이트를 설치할 수 없습니다.",
+  "UpdAutoCheck": "자동으로 업데이트 확인",
+  "UpdAutoInstall": "자동으로 업데이트 설치",
+  "UpdOnClose": "버전 {0}은(는) CoverPrint를 닫을 때 설치됩니다.",
+  "Updates": "업데이트"
 }

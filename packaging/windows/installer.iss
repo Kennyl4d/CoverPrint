@@ -52,7 +52,15 @@ Name: "{autoprograms}\CoverPrint"; Filename: "{app}\CoverPrint.exe"
 Name: "{autodesktop}\CoverPrint"; Filename: "{app}\CoverPrint.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\CoverPrint.exe"; Description: "{cm:LaunchProgram,CoverPrint}"; Flags: nowait postinstall skipifsilent
+; Also runs after a silent in-app update, so CoverPrint starts again by itself,
+; except when the update is installed on exit (/NOLAUNCH).
+Filename: "{app}\CoverPrint.exe"; Description: "{cm:LaunchProgram,CoverPrint}"; Flags: nowait postinstall; Check: ShouldLaunch
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\CoverPrint"
+
+[Code]
+function ShouldLaunch: Boolean;
+begin
+  Result := Pos('/NOLAUNCH', UpperCase(GetCmdTail)) = 0;
+end;

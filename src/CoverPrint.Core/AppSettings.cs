@@ -17,6 +17,9 @@ public sealed class AppSettings
     public string ImageFitting { get; set; } = FitMode.Exact.ToId();
     public bool CropMarks { get; set; } = true;
     public string Theme { get; set; } = "system";
+    public bool CheckUpdates { get; set; } = true;
+    public bool AutoInstallUpdates { get; set; } = true;
+    public DateTimeOffset? LastUpdateCheck { get; set; }
 
     [JsonIgnore]
     public CasePreset Preset

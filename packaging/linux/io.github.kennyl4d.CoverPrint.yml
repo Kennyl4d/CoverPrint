@@ -6,6 +6,8 @@ sdk: org.gnome.Sdk
 command: coverprint
 finish-args:
   - --share=ipc
+  # Only used to check GitHub for new versions; image processing stays offline.
+  - --share=network
   - --socket=x11
   - --device=dri
 modules:

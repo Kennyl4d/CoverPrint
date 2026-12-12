@@ -41,5 +41,19 @@
   "PresetDvdSlim": "DVD тонкая",
   "PresetBluray12": "Blu-ray 12 мм",
   "PresetBluray14": "Blu-ray 14 мм",
-  "PresetBluray5": "Blu-ray 5 мм"
+  "PresetBluray5": "Blu-ray 5 мм",
+  "UpdCheck": "Проверить обновления",
+  "UpdChecking": "Проверка обновлений…",
+  "UpdUpToDate": "У вас последняя версия CoverPrint.",
+  "UpdAvailable": "Доступна версия {0}.",
+  "UpdInstall": "Обновить сейчас",
+  "UpdDownload": "Скачать",
+  "UpdDownloading": "Загрузка обновления… {0}%",
+  "UpdInstalling": "Установка обновления. CoverPrint перезапустится автоматически.",
+  "UpdError": "Не удалось проверить обновления. Проверьте подключение к интернету и повторите попытку.",
+  "UpdFailed": "Не удалось установить обновление.",
+  "UpdAutoCheck": "Проверять обновления автоматически",
+  "UpdAutoInstall": "Устанавливать обновления автоматически",
+  "UpdOnClose": "Версия {0} будет установлена при закрытии CoverPrint.",
+  "Updates": "Обновления"
 }

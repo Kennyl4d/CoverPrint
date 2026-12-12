@@ -89,6 +89,15 @@
                   <RadioMenuFlyoutItem x:Name="ThemeLightItem" GroupName="theme" Click="OnThemeClick" />
                   <RadioMenuFlyoutItem x:Name="ThemeDarkItem" GroupName="theme" Click="OnThemeClick" />
                 </MenuFlyoutSubItem>
+                <MenuFlyoutSubItem x:Name="UpdatesMenu">
+                  <MenuFlyoutSubItem.Icon>
+                    <FontIcon Glyph="&#xE895;" />
+                  </MenuFlyoutSubItem.Icon>
+                  <MenuFlyoutItem x:Name="CheckUpdatesItem" Click="OnCheckUpdatesClick" />
+                  <MenuFlyoutSeparator />
+                  <ToggleMenuFlyoutItem x:Name="AutoCheckItem" Click="OnUpdatePreferenceClick" />
+                  <ToggleMenuFlyoutItem x:Name="AutoInstallItem" Click="OnUpdatePreferenceClick" />
+                </MenuFlyoutSubItem>
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem x:Name="AboutItem" Click="OnAboutClick">
                   <MenuFlyoutItem.Icon>

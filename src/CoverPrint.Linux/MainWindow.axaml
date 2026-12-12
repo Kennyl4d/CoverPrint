@@ -42,6 +42,12 @@
                 <MenuItem x:Name="ThemeLightItem" ToggleType="Radio" GroupName="theme" Click="OnThemeClick" />
                 <MenuItem x:Name="ThemeDarkItem" ToggleType="Radio" GroupName="theme" Click="OnThemeClick" />
               </MenuItem>
+              <MenuItem x:Name="UpdatesMenu">
+                <MenuItem x:Name="CheckUpdatesItem" Click="OnCheckUpdatesClick" />
+                <Separator />
+                <MenuItem x:Name="AutoCheckItem" ToggleType="CheckBox" Click="OnUpdatePreferenceClick" />
+                <MenuItem x:Name="AutoInstallItem" ToggleType="CheckBox" Click="OnUpdatePreferenceClick" />
+              </MenuItem>
               <Separator />
               <MenuItem x:Name="AboutItem" Click="OnAboutClick" />
             </MenuFlyout>
@@ -53,7 +59,11 @@
         <Border x:Name="StatusCard" Classes="card" Padding="12,10" IsVisible="False">
           <Grid ColumnDefinitions="Auto,*">
             <Border x:Name="StatusAccent" Width="3" CornerRadius="2" Margin="0,0,10,0" />
-            <TextBlock x:Name="StatusText" Grid.Column="1" TextWrapping="Wrap" />
+            <StackPanel Grid.Column="1" Spacing="8">
+              <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+              <ProgressBar x:Name="StatusProgress" IsIndeterminate="True" IsVisible="False" />
+              <Button x:Name="StatusAction" Classes="accent" IsVisible="False" Click="OnStatusActionClick" />
+            </StackPanel>
           </Grid>
         </Border>
         <ProgressBar x:Name="ExportProgress" IsIndeterminate="True" IsVisible="False" />

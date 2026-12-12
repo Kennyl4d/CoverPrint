@@ -13,6 +13,9 @@ public class SettingsTests
         Assert.Equal(FitMode.Exact, s.Fit);
         Assert.True(s.CropMarks);
         Assert.Equal(AppTheme.System, s.AppTheme);
+        Assert.True(s.CheckUpdates);
+        Assert.True(s.AutoInstallUpdates);
+        Assert.Null(s.LastUpdateCheck);
     }
 
     [Fact]
@@ -22,13 +25,17 @@ public class SettingsTests
         try
         {
             string file = Path.Combine(dir, "nested", "settings.json");
-            var s = new AppSettings { Preset = CasePreset.FromId("bluray-5"), Fit = FitMode.Cover, CropMarks = false, AppTheme = AppTheme.Dark };
+            var s = new AppSettings { Preset = CasePreset.FromId("bluray-5"), Fit = FitMode.Cover, CropMarks = false, AppTheme = AppTheme.Dark,
+                CheckUpdates = false, AutoInstallUpdates = false, LastUpdateCheck = new DateTimeOffset(2026, 12, 1, 8, 30, 0, TimeSpan.FromHours(1)) };
             s.Save(file);
             AppSettings loaded = AppSettings.Load(file);
             Assert.Equal("bluray-5", loaded.Preset.Id);
             Assert.Equal(FitMode.Cover, loaded.Fit);
             Assert.False(loaded.CropMarks);
             Assert.Equal(AppTheme.Dark, loaded.AppTheme);
+            Assert.False(loaded.CheckUpdates);
+            Assert.False(loaded.AutoInstallUpdates);
+            Assert.Equal(s.LastUpdateCheck, loaded.LastUpdateCheck);
             Assert.False(File.Exists(file + ".tmp"));
 
             File.WriteAllText(file, "{ not json");

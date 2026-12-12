@@ -41,5 +41,19 @@
   "PresetDvdSlim": "DVD 薄型",
   "PresetBluray12": "藍光 12 mm",
   "PresetBluray14": "藍光 14 mm",
-  "PresetBluray5": "藍光 5 mm"
+  "PresetBluray5": "藍光 5 mm",
+  "UpdCheck": "檢查更新",
+  "UpdChecking": "正在檢查更新…",
+  "UpdUpToDate": "CoverPrint 已是最新版本。",
+  "UpdAvailable": "有新版本可用：{0}。",
+  "UpdInstall": "立即更新",
+  "UpdDownload": "下載",
+  "UpdDownloading": "正在下載更新… {0}%",
+  "UpdInstalling": "正在安裝更新。CoverPrint 將自動重新啟動。",
+  "UpdError": "無法檢查更新。請檢查網路連線後再試一次。",
+  "UpdFailed": "無法安裝更新。",
+  "UpdAutoCheck": "自動檢查更新",
+  "UpdAutoInstall": "自動安裝更新",
+  "UpdOnClose": "版本 {0} 將在關閉 CoverPrint 時安裝。",
+  "Updates": "更新"
 }
