@@ -36,6 +36,10 @@ RestartApplications=no
 ; Remove the Python/Qt runtime folder left by versions 1.x.
 Type: filesandordirs; Name: "{app}\_internal"
 
+[Registry]
+; Version 1.x stored its preferences in the registry; 2.0 uses %LOCALAPPDATA%\CoverPrint\settings.json.
+Root: HKCU; Subkey: "Software\Kennyl4d\CoverPrint"; Flags: deletekey dontcreatekey
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 

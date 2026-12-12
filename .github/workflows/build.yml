@@ -115,7 +115,16 @@ jobs:
         run: |
           $p = Start-Process -FilePath (Resolve-Path dist/windows/CoverPrint.exe) -PassThru
           Start-Sleep -Seconds 8
-          if ($p.HasExited) { throw "CoverPrint exited during start-up with code $($p.ExitCode)" }
+          if ($p.HasExited) {
+            $code = '0x{0:X8}' -f $p.ExitCode
+            $log = Join-Path $env:LOCALAPPDATA 'CoverPrint\crash.log'
+            $details = if (Test-Path $log) { Get-Content $log -Raw } else { 'no crash.log' }
+            $events = Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-2)} -ErrorAction SilentlyContinue |
+              Where-Object { $_.LevelDisplayName -eq 'Error' } | Select-Object -First 3 | ForEach-Object { $_.Message }
+            $text = "Exit code $code`n$details`n$($events -join "`n---`n")"
+            Write-Output ("::error title=CoverPrint start-up failed::" + ($text -replace '%','%25' -replace "`r",'' -replace "`n",'%0A'))
+            exit 1
+          }
           Stop-Process -Id $p.Id -Force
       - name: Package portable ZIP
         shell: pwsh

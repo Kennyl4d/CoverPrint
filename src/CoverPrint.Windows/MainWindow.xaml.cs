@@ -356,8 +356,8 @@ public sealed partial class MainWindow : Window
 
     private void OnThemeClick(object sender, RoutedEventArgs e)
     {
-        _settings.AppTheme = sender == ThemeLightItem ? AppTheme.Light
-            : sender == ThemeDarkItem ? AppTheme.Dark
+        _settings.AppTheme = ReferenceEquals(sender, ThemeLightItem) ? AppTheme.Light
+            : ReferenceEquals(sender, ThemeDarkItem) ? AppTheme.Dark
             : AppTheme.System;
         _settings.Save();
         ApplyTheme(_settings.AppTheme);
