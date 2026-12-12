@@ -74,16 +74,24 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v6
         with:
           name: linux-build
           path: dist/linux
-      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
-        with:
-          bundle: CoverPrint.flatpak
-          manifest-path: packaging/linux/io.github.kennyl4d.CoverPrint.yml
-          cache-key: flatpak-builder-${{ github.sha }}
-          upload-artifact: false
+      - name: Build Flatpak bundle
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          # flatpak-builder occasionally crashes on CI runners; retry before giving up.
+          for attempt in 1 2 3; do
+            if flatpak-builder --user --install-deps-from=flathub --disable-rofiles-fuse --force-clean \
+                 --repo=repo build-dir packaging/linux/io.github.kennyl4d.CoverPrint.yml; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            echo "::warning::flatpak-builder failed (attempt $attempt), retrying"
+          done
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo repo CoverPrint.flatpak io.github.kennyl4d.CoverPrint
+          test -s CoverPrint.flatpak
       - uses: actions/upload-artifact@v6
         with:
           name: package-flatpak
