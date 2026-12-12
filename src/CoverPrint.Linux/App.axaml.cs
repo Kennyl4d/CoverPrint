@@ -16,7 +16,13 @@ public sealed partial class App : Application
         {
             AppSettings settings = AppSettings.Load();
             ApplyTheme(settings.AppTheme);
-            desktop.MainWindow = new MainWindow(settings);
+            var window = new MainWindow(settings);
+            desktop.MainWindow = window;
+            // "Open with CoverPrint" from a file manager passes the image path.
+            if (desktop.Args is [string first, ..] && File.Exists(first))
+            {
+                window.Opened += async (_, _) => await window.LoadImageAsync(Path.GetFullPath(first));
+            }
         }
         base.OnFrameworkInitializationCompleted();
     }

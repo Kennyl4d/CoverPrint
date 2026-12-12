@@ -128,7 +128,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async Task LoadImageAsync(string path)
+    internal async Task LoadImageAsync(string path)
     {
         int generation = ++_loadGeneration;
         SetBusy(true, loading: true);

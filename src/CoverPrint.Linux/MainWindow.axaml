@@ -14,7 +14,7 @@
       <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center"
                   Spacing="12" MaxWidth="320">
         <TextBlock x:Name="EmptyHint" TextWrapping="Wrap" TextAlignment="Center"
-                   Foreground="{DynamicResource SecondaryTextBrush}" />
+                   Foreground="#8A000000" />
         <Button x:Name="EmptyOpenButton" HorizontalAlignment="Center" Click="OnOpenClick" />
       </StackPanel>
       <ProgressBar x:Name="LoadingBar" IsIndeterminate="True" IsVisible="False"
