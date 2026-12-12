@@ -1,0 +1,138 @@
+name: Build and test
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      version:
+        description: Application version
+        value: ${{ jobs.linux.outputs.version }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Read version
+        id: version
+        run: echo "version=$(grep -oP '(?<=<Version>)[^<]+' Directory.Build.props)" >> "$GITHUB_OUTPUT"
+      - name: Install native build prerequisites
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev appstream desktop-file-utils
+      - name: Test
+        run: dotnet test tests/CoverPrint.Tests -c Release
+      - name: Validate desktop metadata
+        run: |
+          desktop-file-validate packaging/linux/io.github.kennyl4d.CoverPrint.desktop
+          appstreamcli validate --no-net --explain packaging/linux/io.github.kennyl4d.CoverPrint.metainfo.xml
+      - name: Publish native build
+        run: |
+          dotnet publish src/CoverPrint.Linux -c Release -r linux-x64 -o dist/linux
+          rm -f dist/linux/*.dbg
+          cp packaging/linux/io.github.kennyl4d.CoverPrint.desktop packaging/linux/io.github.kennyl4d.CoverPrint.metainfo.xml packaging/linux/install.sh dist/linux/
+          cp assets/icon/coverprint.svg dist/linux/io.github.kennyl4d.CoverPrint.svg
+          cp LICENSE dist/linux/
+      - name: Smoke test
+        run: |
+          sudo apt-get install -y xvfb
+          xvfb-run -a sh -c 'timeout 8 dist/linux/coverprint; test $? -eq 124'
+      - name: Package archive
+        run: |
+          mkdir -p release
+          tar -C dist -czf "release/CoverPrint-${{ steps.version.outputs.version }}-Linux-x64.tar.gz" --transform 's|^linux|CoverPrint|' linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-build
+          path: dist/linux
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-linux-archive
+          path: release/*.tar.gz
+          if-no-files-found: error
+
+  flatpak:
+    needs: linux
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-build
+          path: dist/linux
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: CoverPrint.flatpak
+          manifest-path: packaging/linux/io.github.kennyl4d.CoverPrint.yml
+          cache-key: flatpak-builder-${{ github.sha }}
+          upload-artifact: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-flatpak
+          path: CoverPrint.flatpak
+          if-no-files-found: error
+
+  windows:
+    needs: linux
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.linux.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test
+        run: dotnet test tests/CoverPrint.Tests -c Release
+      - name: Publish native build
+        run: dotnet publish src/CoverPrint.Windows -c Release -r win-x64 -p:Platform=x64 -o dist/windows
+      - name: Check output
+        shell: pwsh
+        run: |
+          if (!(Test-Path dist/windows/CoverPrint.exe)) { throw "CoverPrint.exe missing" }
+          Remove-Item dist/windows/*.pdb -ErrorAction SilentlyContinue
+          "{0:N1} MB" -f ((Get-ChildItem dist/windows -Recurse | Measure-Object Length -Sum).Sum / 1MB)
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath (Resolve-Path dist/windows/CoverPrint.exe) -PassThru
+          Start-Sleep -Seconds 8
+          if ($p.HasExited) { throw "CoverPrint exited during start-up with code $($p.ExitCode)" }
+          Stop-Process -Id $p.Id -Force
+      - name: Package portable ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item LICENSE dist/windows/LICENSE
+          Compress-Archive -Path dist/windows/* -DestinationPath "release/CoverPrint-$env:VERSION-Windows-Portable.zip" -CompressionLevel Optimal
+      - name: Build installer
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress | Out-Null
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" packaging/windows/installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-windows
+          path: |
+            release/*.zip
+            release/*.exe
+          if-no-files-found: error

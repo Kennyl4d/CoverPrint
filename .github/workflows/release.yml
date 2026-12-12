@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coverprint-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: packages
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          TAG="v$VERSION"
+          NOTES=".github/release-notes/$VERSION.md"
+          test -s "$NOTES"
+          cd packages
+          ls -la
+          test -s CoverPrint.flatpak
+          test -s "CoverPrint-$VERSION-Linux-x64.tar.gz"
+          test -s "CoverPrint-$VERSION-Windows-Portable.zip"
+          test -s "CoverPrint-$VERSION-Windows-Setup.exe"
+          sha256sum CoverPrint.flatpak "CoverPrint-$VERSION-Linux-x64.tar.gz" \
+            "CoverPrint-$VERSION-Windows-Portable.zip" "CoverPrint-$VERSION-Windows-Setup.exe" > SHA256SUMS
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            TAG_SHA="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)"
+            if [ "$TAG_SHA" != "$GITHUB_SHA" ]; then
+              echo "::notice::$TAG already released from another commit; bump <Version> to publish a new release."
+              exit 0
+            fi
+          else
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "CoverPrint $VERSION" --notes-file "../$NOTES"
+          fi
+          gh release upload "$TAG" CoverPrint.flatpak "CoverPrint-$VERSION-Linux-x64.tar.gz" \
+            "CoverPrint-$VERSION-Windows-Portable.zip" "CoverPrint-$VERSION-Windows-Setup.exe" SHA256SUMS --clobber
+          gh release edit "$TAG" --draft=false --latest

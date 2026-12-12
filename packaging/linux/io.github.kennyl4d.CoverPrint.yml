@@ -1,0 +1,23 @@
+# Flatpak manifest. CI first publishes the native build into dist/linux, then packages it here.
+app-id: io.github.kennyl4d.CoverPrint
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: coverprint
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --device=dri
+modules:
+  - name: coverprint
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 coverprint /app/lib/coverprint/coverprint
+      - install -Dm755 -t /app/lib/coverprint libSkiaSharp.so libHarfBuzzSharp.so
+      - mkdir -p /app/bin && ln -s ../lib/coverprint/coverprint /app/bin/coverprint
+      - install -Dm644 io.github.kennyl4d.CoverPrint.desktop -t /app/share/applications
+      - install -Dm644 io.github.kennyl4d.CoverPrint.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 io.github.kennyl4d.CoverPrint.svg -t /app/share/icons/hicolor/scalable/apps
+    sources:
+      - type: dir
+        path: ../../dist/linux

@@ -1,48 +1,45 @@
 <h1 align="center">CoverPrint</h1>
 
-<p align="center"><img width="112" height="112" alt="CoverPrint" src="app/io.github.kennyl4d.CoverPrint.svg" /></p>
+<p align="center"><img width="112" height="112" alt="CoverPrint" src="assets/icon/coverprint.svg" /></p>
 
-<p align="center"><strong>A lightweight DVD and Blu-ray cover printing tool for Linux and Windows.</strong><br>Prepare print-ready covers at accurate physical dimensions with a clean GNOME interface.</p>
+<p align="center"><strong>A lightweight DVD and Blu-ray cover printing tool for Windows and Linux.</strong><br>Prepare print-ready covers at accurate physical dimensions with a clean, native Fluent interface.</p>
 
 <p align="center">
-<a href="../../releases"><img alt="Download for Linux" src="https://img.shields.io/badge/Download-Linux-0078D4?style=flat-square"></a>
-<a href="../../actions/workflows/flatpak.yml"><img alt="Flatpak build" src="https://github.com/Kennyl4d/CoverPrint/actions/workflows/flatpak.yml/badge.svg?branch=main"></a>
-<a href="../../actions/workflows/windows.yml"><img alt="Windows build" src="https://github.com/Kennyl4d/CoverPrint/actions/workflows/windows.yml/badge.svg?branch=main"></a>
+<a href="../../releases/latest"><img alt="Download" src="https://img.shields.io/badge/Download-Windows%20%7C%20Linux-0078D4?style=flat-square"></a>
+<a href="../../actions/workflows/release.yml"><img alt="Release build" src="https://github.com/Kennyl4d/CoverPrint/actions/workflows/release.yml/badge.svg?branch=main"></a>
 <a href="LICENSE"><img alt="License: GPL v3.0" src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square"></a>
 </p>
 
 CoverPrint converts existing PNG and JPEG cover artwork into A4 landscape PDFs for DVD and Blu-ray cases.
 
-<p align="center">
-  <img width="530" height="548" alt="CoverPrint" src="https://github.com/user-attachments/assets/b81efea5-7bbf-43e5-be23-a0e2d7881800" />
-</p>
-
 ## Downloads
 
-**Linux:** Download `CoverPrint.flatpak` from the [Releases page](../../releases), or use a successful [GitHub Actions build](../../actions/workflows/flatpak.yml).
+Get the latest version from the [Releases page](../../releases/latest).
 
-**Windows:** Download `CoverPrint-1.2.0-Windows-Portable.zip` (extract and launch `CoverPrint.exe`) or `CoverPrint-1.2.0-Windows-Setup.exe` (installer) from the same [Releases page](../../releases). The Windows packages are built by [GitHub Actions](../../actions/workflows/windows.yml).
+**Windows 10/11 (64-bit):** run `CoverPrint-<version>-Windows-Setup.exe`, or extract `CoverPrint-<version>-Windows-Portable.zip` and launch `CoverPrint.exe`. Nothing else needs to be installed. The installer upgrades an existing CoverPrint installation in place.
 
-Install with a Flatpak-compatible software manager, or run:
+**Linux:** install `CoverPrint.flatpak` with your software manager, or run:
 
 ```sh
 flatpak install --user ./CoverPrint.flatpak
 ```
 
-The Linux edition requires Flatpak and the GNOME 51 runtime. The Windows edition includes its Python and Qt runtime and does not require Python to be installed.
+Without Flatpak, extract `CoverPrint-<version>-Linux-x64.tar.gz` and run `./install.sh` inside the extracted folder (installs for the current user; `./install.sh --uninstall` removes it).
 
 ## Features
 
 - Accurate DVD and Blu-ray cover size presets.
 - Exact fit, preserve aspect ratio, and fill-and-crop modes.
-- Optional crop marks and A4 landscape PDF export.
-- Remembered case format, image fitting and crop marks between launches.
-- Background PDF export with an activity indicator and safe replacement of completed files.
-- Localized About dialog in all 14 supported languages.
-- Light, dark, and system appearance settings.
-- Native GTK 4 and libadwaita interface on Linux; Qt interface on Windows.
-- Automatic language detection; English fallback.
-- Offline image processing.
+- Live A4 print preview with optional crop marks.
+- Image size and effective print resolution (DPI) at a glance.
+- A4 landscape PDF export at actual size, in the background, with safe replacement of existing files.
+- Lossless output: compatible JPEG artwork is embedded unchanged; PNG artwork is stored losslessly.
+- EXIF orientation support; transparent areas are printed as white.
+- Remembered case format, image fitting, crop marks and appearance between launches.
+- Light, dark and system appearance.
+- Automatic language detection in 14 languages, with English fallback.
+- Native WinUI 3 interface on Windows; Avalonia Fluent interface on Linux.
+- Fully offline.
 
 ## Supported case sizes
 
@@ -68,16 +65,36 @@ Export the cover as an A4 landscape PDF. Print at **100% / actual size**, with f
 
 ## Source code and builds
 
-CoverPrint is written in Python. The Linux edition uses GTK 4, libadwaita, GdkPixbuf, and Cairo; the Windows edition uses Qt (PySide6), Pillow, and ReportLab. GitHub Actions builds the Flatpak from [the manifest](io.github.kennyl4d.CoverPrint.yml) and the Windows portable ZIP and installer from [windows](windows). Application sources are in [app](app) and [windows](windows).
+CoverPrint is written in C# on .NET 10 and compiled to native code (Native AOT).
+
+| Folder | Contents |
+|---|---|
+| [`src/CoverPrint.Core`](src/CoverPrint.Core) | Page layout, PDF writer, settings and translations shared by both editions |
+| [`src/CoverPrint.Windows`](src/CoverPrint.Windows) | Windows edition (WinUI 3, Windows App SDK) |
+| [`src/CoverPrint.Linux`](src/CoverPrint.Linux) | Linux edition (Avalonia, Fluent theme) |
+| [`tests/CoverPrint.Tests`](tests/CoverPrint.Tests) | Automated tests |
+| [`packaging`](packaging) | Flatpak manifest, desktop metadata and Windows installer |
+
+Build locally with the .NET 10 SDK:
+
+```sh
+dotnet test tests/CoverPrint.Tests
+dotnet publish src/CoverPrint.Linux -c Release -r linux-x64 -o dist/linux
+```
+
+The Windows edition is built on Windows with `dotnet publish src/CoverPrint.Windows -c Release -r win-x64 -p:Platform=x64 -o dist/windows`. GitHub Actions builds, tests and publishes every package from [`.github/workflows`](.github/workflows).
 
 ## Feedback
 
-Found a problem? Open an [issue](../../issues) and include your Linux distribution, CoverPrint version, reproduction steps, and error messages.
+Found a problem? Open an [issue](../../issues) and include your operating system, CoverPrint version, reproduction steps, and error messages.
 
 ## License
 
 CoverPrint is licensed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE). Third-party components retain their respective licenses.
 
-## Author
+## Credits
 
-**KENNY**
+| | |
+|---|---|
+| **KENNY** ([Kennyl4d](https://github.com/Kennyl4d)) | Author, maintainer |
+| **Claude** (Anthropic) | Developer: 2.0 rewrite, Windows and Linux editions, icon |
