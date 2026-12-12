@@ -55,12 +55,12 @@ jobs:
         run: |
           mkdir -p release
           tar -C dist -czf "release/CoverPrint-${{ steps.version.outputs.version }}-Linux-x64.tar.gz" --transform 's|^linux|CoverPrint|' linux
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: linux-build
           path: dist/linux
           if-no-files-found: error
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: package-linux-archive
           path: release/*.tar.gz
@@ -84,7 +84,7 @@ jobs:
           manifest-path: packaging/linux/io.github.kennyl4d.CoverPrint.yml
           cache-key: flatpak-builder-${{ github.sha }}
           upload-artifact: false
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: package-flatpak
           path: CoverPrint.flatpak
@@ -183,7 +183,7 @@ jobs:
           choco install innosetup --yes --no-progress | Out-Null
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" packaging/windows/installer.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: package-windows
           path: |

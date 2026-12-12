@@ -109,7 +109,7 @@
           </Button>
         </Grid>
 
-        <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="24,4,24,12" Spacing="20">
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -129,7 +129,7 @@
 
             <ComboBox x:Name="CaseCombo" HorizontalAlignment="Stretch" SelectionChanged="OnOptionChanged" />
             <ComboBox x:Name="FitCombo" HorizontalAlignment="Stretch" SelectionChanged="OnOptionChanged" />
-            <ToggleSwitch x:Name="MarksToggle" Toggled="OnOptionChanged" />
+            <ToggleSwitch x:Name="MarksToggle" OnContent="" OffContent="" Toggled="OnOptionChanged" />
 
             <TextBlock x:Name="PageInfo" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
